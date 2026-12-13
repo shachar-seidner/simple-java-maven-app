@@ -37,8 +37,8 @@ jobs:
 
       - name: Pull Docker Image
         run: |
-          docker pull $IMAGE_URI
+          docker pull ${{ vars.AWS_ECR_REGISTRY }}/${{ vars.AWS_ECR_REPOSITORY }}:latest
 
       - name: Run Docker Container
         run: |
-          docker run -d $IMAGE_URI
+          docker run -d ${{ vars.AWS_ECR_REGISTRY }}/${{ vars.AWS_ECR_REPOSITORY }}:latest
