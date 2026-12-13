@@ -44,7 +44,7 @@ jobs:
 
       - name: Pull Docker Image
         run: |
-          IMAGE_URI=${{ secrets.AWS_ECR_REGISTRY }}/${{ secrets.AWS_ECR_REPOSITORY }}:latest
+          IMAGE_URI=${{ vars.AWS_ECR_REGISTRY }}/${{ vars.AWS_ECR_REPOSITORY }}:latest
           docker pull $IMAGE_URI
 
       - name: Run Docker Container
