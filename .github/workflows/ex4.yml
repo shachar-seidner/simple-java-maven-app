@@ -34,20 +34,11 @@ jobs:
           local-image: ${{ vars.AWS_ECR_REGISTRY }}/${{ vars.AWS_ECR_REPOSITORY }}:latest
           image: ${{ vars.AWS_ECR_REPOSITORY }}:latest
 
-  deploy:
-    name: Deploy to EC2
-    needs: build
-    runs-on: self-hosted
-    steps:
-      #- name: Stop and Remove Old Containers
-        #run: docker rm -f $(docker ps -aq) || echo "No containers to remove"
 
       - name: Pull Docker Image
         run: |
-          IMAGE_URI=${{ vars.AWS_ECR_REGISTRY }}/${{ vars.AWS_ECR_REPOSITORY }}:latest
           docker pull $IMAGE_URI
 
       - name: Run Docker Container
         run: |
-          IMAGE_URI=${{ vars.AWS_ECR_REGISTRY }}/${{ vars.AWS_ECR_REPOSITORY }}:latest
           docker run -d $IMAGE_URI
