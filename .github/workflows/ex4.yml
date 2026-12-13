@@ -1,24 +1,53 @@
-name: CI Pipeline
+name: ex4
 
 on:
   push:
-    branches: [ AWS_Infrastructure ]
+    branches: [ AWS_infrastructure ]
+  workflow_dispatch:
 
 jobs:
   build:
+    name: Build Docker Image & Push to AWS ECR
     runs-on: self-hosted
-    environment: Docker Credentials
-
+    env:
+      IMAGE_TAG: latest
     steps:
-      - uses: actions/checkout@v6
-      - run: ls 
-      - uses: docker/login-action@v4
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Build and push
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/app:1.0.${{ github.run_number }}
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      #- name: Configure AWS Credentials
+        #uses: aws-actions/configure-aws-credentials@v2
+        #with:
+          #aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          #aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          #aws-region: ${{ secrets.AWS_REGION }}
+
+      #- name: Login to Amazon ECR
+        #uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and Push Docker Image
+        run: |
+          IMAGE_URI=${{ secrets.AWS_ECR_REGISTRY }}/${{ secrets.AWS_ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
+          docker build -t $IMAGE_URI .
+          docker push $IMAGE_URI
+          echo "image_uri=$IMAGE_URI" >> $GITHUB_OUTPUT
+
+  deploy:
+    name: Deploy to EC2
+    needs: build
+    runs-on: self-hosted
+    env:
+      IMAGE_TAG: latest
+    steps:
+      #- name: Stop and Remove Old Containers
+        #run: docker rm -f $(docker ps -aq) || echo "No containers to remove"
+
+      - name: Pull Docker Image
+        run: |
+          IMAGE_URI=${{ secrets.AWS_ECR_REGISTRY }}/${{ secrets.AWS_ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
+          docker pull $IMAGE_URI
+
+      - name: Run Docker Container
+        run: |
+          IMAGE_URI=${{ secrets.AWS_ECR_REGISTRY }}/${{ secrets.AWS_ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
+          docker run -d $IMAGE_URI
