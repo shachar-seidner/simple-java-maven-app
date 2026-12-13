@@ -23,7 +23,7 @@ jobs:
 
       - name: Build
         run: |
-          IMAGE_URI=${{ secrets.AWS_ECR_REGISTRY }}/${{ secrets.AWS_ECR_REPOSITORY }}:latest
+          IMAGE_URI=${{ vars.AWS_ECR_REGISTRY }}/${{ vars.AWS_ECR_REPOSITORY }}:latest
           docker build -t $IMAGE_URI .
 
       - name: Push to ECR
@@ -31,8 +31,8 @@ jobs:
         uses: jwalton/gh-ecr-push@v2
         with:
           region: us-east-1
-          local-image: ${{ secrets.AWS_ECR_REGISTRY }}/${{ secrets.AWS_ECR_REPOSITORY }}:latest
-          image: ${{ secrets.AWS_ECR_REGISTRY }}/${{ secrets.AWS_ECR_REPOSITORY }}:latest
+          local-image: ${{ vars.AWS_ECR_REGISTRY }}/${{ vars.AWS_ECR_REPOSITORY }}:latest
+          image: ${{ vars.AWS_ECR_REGISTRY }}/${{ vars.AWS_ECR_REPOSITORY }}:latest
 
   deploy:
     name: Deploy to EC2
